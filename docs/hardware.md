@@ -1,4 +1,4 @@
-# Hardware and electrical safety
+# Hardware and wiring
 
 ## Safety rules
 
@@ -14,7 +14,10 @@ The development history includes a short circuit and a failed servo driver. Do n
 
 ## Electrical architecture
 
-The documented build uses an 11.1 V 3S LiPo and separate regulated rails:
+The documented build uses an 11.1 V nominal 3S LiPo and separate regulated
+rails. The voltages below describe the recorded build. Read the installed
+regulator, servo and controller labels and measure the outputs before
+adjusting either rail.
 
 ```text
 3S LiPo
@@ -25,7 +28,11 @@ Teensy 4.0 -- I2C/Wire --> PCA9685 logic (0x40)
 Teensy 4.0 -- I2C/Wire1 --> MPU6050 (0x68, SDA 17, SCL 16)
 ```
 
-All communicating devices need a common ground, but the high-current servo rail must not be routed through the Teensy.
+All communicating devices share a ground. The PCA9685 logic supply and its
+servo V+ terminal are separate. The high-current rail goes to V+ and the
+servos. Verify the driver board's VCC, pull-up voltage, and connector polarity
+on the installed hardware. On Teensy 4.0 the primary Wire pins are SDA 18
+and SCL 19. The IMU uses the separate pins below.
 
 ### USB service mode
 
@@ -35,7 +42,8 @@ Do not copy this arrangement blindly: verify the exact PCB trace and Teensy VIN/
 
 ## Servo channel map
 
-This table applies to v3 and the remapped push-up demo. V1/v2 retain legacy wiring.
+This table applies to the IK sketches, the servo sequence, v3, and the
+remapped push-up demo. V1/v2 retain legacy wiring.
 
 | PCA9685 channel | Leg | Joint | Servo class | Final offset |
 | ---: | --- | --- | --- | ---: |
@@ -54,7 +62,7 @@ This table applies to v3 and the remapped push-up demo. V1/v2 retain legacy wiri
 
 The right-side thigh and knee servos are mechanically mirrored. A visually symmetric crouch therefore uses opposite angle directions on the left and right sides.
 
-## Upstream map incompatibility
+## Earlier harness
 
 The previous project wiring ordered legs rear-left, front-left, rear-right, front-right.
 The middle two connector groups were swapped. Offsets moved with the motors:
@@ -76,8 +84,25 @@ Confirmed axes are +X rearward, +Y rightward, +Z upward.
 Pitch uses atan2(ax, sqrt(ay*ay + az*az)); roll uses atan2(ay, az).
 Gyro rates are -gyroY for pitch and +gyroX for roll.
 Positive pitch means rear raised; positive roll means right raised.
-The approximately 5-degree mounting roll bias is measured at startup in the settled
-stance. There is no hardcoded 5-degree subtraction.
+The earlier build showed about 5° of mounting roll bias. The IK balance
+sketch calibrates a gravity reference on startup, with the robot settled
+on a level surface.
+
+## Mechanical reference
+
+| Measurement | Prototype value |
+| --- | ---: |
+| Thigh axis to knee axis | 105 mm |
+| Knee axis to foot contact | 140 mm |
+| Hip axis to thigh axis | 37 mm |
+| Front to rear hip spacing | 285 mm |
+| Left to right hip spacing | 135 mm |
+
+Measure between pivot centers with the actual links installed. The knee
+servo directly drives the lower leg. The model treats the 37 mm separation
+as lateral. Remeasure before applying the same model to a rebuild. Mass
+distribution and exact servo model numbers need an inventory at turnover.
+[Calibration guide](calibration.md)
 
 ## Original Nova map
 

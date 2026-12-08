@@ -1,32 +1,26 @@
-# Development roadmap
+# Roadmap
 
-## Implemented in the reported v3 proof of concept
+The current working baseline is [IK balance](../firmware/experiments/ik_balance/ik_balance.ino)
+with all four feet planted. Progress toward walking depends on what the
+rear-left foot does under load.
 
-- Pitch and roll stabilization, including diagonal mixing and return-to-level.
-- Accelerometer/gyroscope complementary orientation filtering and gyro bias calibration.
-- Startup attitude zeroing, filtered rates/errors, and deadbands.
-- Uniform corner-output scaling and servo slew-rate limiting.
-- Requested and calibrated joint-angle limits.
-- Adaptive accelerometer trust from gravity magnitude and angle disagreement.
+1. **Measure weight transfer.** Repeat the four-foot translation with marked
+   feet and a fixed camera. Measure individual foot loads if the equipment
+   is available, then estimate the center of mass in the standing posture.
+2. **Verify three-foot support.** Find a repeatable shift that unloads the
+   selected foot. Check that it lifts and lands slowly while the other
+   three stay planted. Check flex, servo motion, and voltage under load
+   before increasing travel.
+3. **Run one controlled cycle.** Compile and check the crawl unloaded.
+   After the single-foot tests pass, run a supported ground trial and log
+   clearance, touchdown, translation, and any halt.
+4. **Improve repeatability.** Measure servo command-to-angle curves per
+   joint, revise the geometry model from measurements, and record body
+   attitude on a calibrated incline. Investigate backlash, flex and PWM
+   resolution if small moves continue to look jerky.
+5. **Improve disturbance and fault handling.** Characterize vibration
+   before tuning, design a recovery state and verify the hardware power
+   disconnect. Add contact sensing if direct touchdown confirmation
+   becomes a requirement.
 
-These are implemented features with user-reported proof-of-concept results.
-They do not establish performance under all disturbances.
-
-## Immediate work
-
-- Retest the remapped repository push-up demo and revised IMU diagnostic.
-- Record quantified angles, timing, repetition counts, and controller telemetry.
-- Detect sustained high-frequency vibration and reduce gains or hold a stable crouch.
-- Add servo acceleration limiting and a latched fall/fault state machine.
-- Handle sensor-read failures, invalid samples, and calibration while moving.
-- Validate excessive-tilt behavior and physical power-off / output-enable provisions.
-
-## Longer term
-
-- Inverse kinematics and a body-position controller.
-- Gait generation and controlled locomotion.
-- Battery/current monitoring and appropriate shutdown behavior.
-- Nano-side sensors, display, and other peripherals.
-- Reproducible mechanical build and verified wiring revision.
-
-Record physical evidence using [testing.md](testing.md) before upgrading test status.
+[Current test procedure](testing.md) · [Maintainer handoff](handoff.md)

@@ -12,8 +12,9 @@
 1. Create a focused branch.
 2. Make the smallest coherent change.
 3. Run `python scripts/check_repository.py`.
-4. Describe the hardware used, the exact test procedure, and the observed result.
-5. Open a pull request and leave it as draft until required hardware tests are complete.
+4. Build the affected sketch for Teensy 4.0. Record the board package and libraries.
+5. Open a pull request with the exact test and observed result. Label any
+   planned hardware tests as pending.
 
 ## Hardware test evidence
 
@@ -28,6 +29,7 @@ For a motion or control change, include:
 - any heating, reset, oscillation, noise, or mechanical-stop event.
 
 Do not change an experiment's status from untested to tested based only on compilation or simulation.
+Use the [run template](docs/testing.md#record-a-run) for repeatable bench notes.
 
 ## Upstream files
 

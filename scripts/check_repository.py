@@ -8,6 +8,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,7 +40,13 @@ REQUIRED_FILES = [
     ROOT / "docs" / "calibration.md",
     ROOT / "docs" / "testing.md",
     ROOT / "docs" / "roadmap.md",
+    ROOT / "docs" / "handoff.md",
+    ROOT / "docs" / "project.md",
 ]
+EXPERIMENTS = ROOT / "firmware" / "experiments"
+IK_BALANCE = EXPERIMENTS / "ik_balance" / "ik_balance.ino"
+SERVO_SEQUENCE = ROOT / "firmware" / "diagnostics" / "servo_sequence" / "servo_sequence.ino"
+IK_CALIBRATION = ROOT / "firmware" / "tools" / "ik_calibration_poses" / "ik_calibration_poses.ino"
 
 
 def fail(message: str) -> None:
@@ -55,6 +62,9 @@ def git_blob_sha(data: bytes) -> str:
 
 def validate_config() -> None:
     config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    baseline = config["active_stabilization"]
+    if baseline != IK_BALANCE.stem or not IK_BALANCE.is_file():
+        fail("active_stabilization must reference the installed IK balance sketch")
     servos = config["servos"]
     channels = [servo["channel"] for servo in servos]
     if channels != list(range(12)):
@@ -88,18 +98,35 @@ def validate_sketches() -> None:
         if "[cite:" in sketch.read_text(encoding="utf-8", errors="replace"):
             fail(f"export citation marker found in {sketch.relative_to(ROOT)}")
 
+    active_sketches = [
+        *CONFIGURED_SKETCHES,
+        SERVO_SEQUENCE,
+        IK_CALIBRATION,
+        *sorted(EXPERIMENTS.glob("ik_*/ik_*.ino")),
+    ]
     offsets_pattern = re.compile(
-        r"kServoOffsets\s*\[[^\]]+\]\s*=\s*\{(?P<body>[^}]+)\}", re.DOTALL
+        r"\b(?:kServoOffsets|kOffsets|OFFSETS)\s*\[[^\]]+\]\s*=\s*\{(?P<body>[^}]+)\}"
     )
-    for sketch in CONFIGURED_SKETCHES:
+    for sketch in active_sketches:
         source = sketch.read_text(encoding="utf-8")
         match = offsets_pattern.search(source)
         if match is None:
-            fail(f"missing kServoOffsets array in {sketch.relative_to(ROOT)}")
+            fail(f"missing offsets array in {sketch.relative_to(ROOT)}")
         body = re.sub(r"//[^\n]*", "", match.group("body"))
         offsets = [int(value) for value in re.findall(r"-?\d+", body)]
         if offsets != EXPECTED_OFFSETS:
             fail(f"offset mismatch in {sketch.relative_to(ROOT)}: {offsets}")
+
+        if sketch.parent.parent == EXPERIMENTS and sketch.parent.name.startswith("ik_"):
+            for names, channel in (
+                ("kHipChannels|HIP", 0),
+                ("kThighChannels|THIGH", 1),
+                ("kKneeChannels|KNEE", 2),
+            ):
+                group = re.search(rf"\b(?:{names})\s*\[[^\]]+\]\s*=\s*\{{([^}}]+)\}}", source)
+                expected = list(range(channel, 12, 3))
+                if not group or [int(x) for x in re.findall(r"\d+", group[1])] != expected:
+                    fail(f"wrong IK channel group ({names}) in {sketch.relative_to(ROOT)}")
 
     demo = CONFIGURED_SKETCHES[0].read_text(encoding="utf-8")
     for name, expected in {
@@ -118,6 +145,18 @@ def validate_sketches() -> None:
                 fail(f"wrong v3 channel: {leg}{joint}")
 
     config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    balance = IK_BALANCE.read_text(encoding="utf-8")
+    for key, symbol in {
+        "thigh_axis_to_knee_axis": "kUpperLengthMm",
+        "knee_axis_to_foot_contact": "kLowerLengthMm",
+        "hip_axis_to_thigh_axis": "kHipOffsetMm",
+        "front_to_rear_hip_spacing": "kBodyLengthMm",
+        "left_to_right_hip_spacing": "kBodyWidthMm",
+    }.items():
+        value = re.search(rf"\b{symbol}\s*=\s*(\d+(?:\.\d+)?)F?\s*;", balance)
+        if not value or float(value[1]) != config["geometry_mm"][key]:
+            fail(f"IK balance/config geometry mismatch: {key}")
+
     for name, expected in {
         "kPwmAddress": int(config["servo_driver"]["i2c_address"], 16),
         "kMpuAddress": int(config["imu"]["i2c_address"], 16),
@@ -160,7 +199,7 @@ def validate_markdown_links() -> None:
             target = raw_target.strip().split("#", 1)[0]
             if not target or "://" in target or target.startswith("mailto:"):
                 continue
-            resolved = (markdown.parent / target).resolve()
+            resolved = (markdown.parent / unquote(target)).resolve()
             if not resolved.exists():
                 fail(f"broken local link in {markdown.relative_to(ROOT)}: {raw_target}")
 

@@ -45,6 +45,17 @@ class RepositoryChecksTest(unittest.TestCase):
             "kRightRearThigh = 4;", "kRightRearThigh = 7;")
         self.assert_rejected_text(path, source, checks.validate_sketches)
 
+    def test_wrong_ik_joint_order_is_rejected(self):
+        path = checks.IK_BALANCE
+        source = path.read_text(encoding="utf-8").replace("{0, 3, 6, 9}", "{0, 6, 3, 9}")
+        self.assert_rejected_text(path, source, checks.validate_sketches)
+
+    def test_wrong_ik_geometry_is_rejected(self):
+        path = checks.IK_BALANCE
+        source = path.read_text(encoding="utf-8").replace(
+            "kUpperLengthMm = 105.0F", "kUpperLengthMm = 110.0F")
+        self.assert_rejected_text(path, source, checks.validate_sketches)
+
     def test_numeric_offset_comments_are_ignored(self):
         path = checks.CONFIGURED_SKETCHES[1]
         source = path.read_text(encoding="utf-8").replace("// left rear", "// channels 0-2")
