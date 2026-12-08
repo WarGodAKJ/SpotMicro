@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
+### IK baseline and maintainer handoff
+
+- Added the hardware-observed IK balance baseline and the sketches used to
+  develop body pose, weight shift, and foot lift.
+- Added the untested one-cycle crawl with its observed three-foot support
+  blocker documented in the test record.
+- Added the rewired servo-sequence diagnostic and captured the measured
+  dimensions, approximate command scaling, and coordinate conventions.
+- Published a project case study and a bench runbook for the next maintainer.
+
 ### Rewired robot and dual-axis stabilization
 
 - Imported the exact user-supplied hardware-tested pitch/roll controller as v3.

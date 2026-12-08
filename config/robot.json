@@ -1,7 +1,14 @@
 {
   "schema_version": 2,
   "wiring_revision": "rewired-rear-pair-first",
-  "active_stabilization": "pitch_roll_stabilization_v3",
+  "active_stabilization": "ik_balance",
+  "geometry_mm": {
+    "thigh_axis_to_knee_axis": 105,
+    "knee_axis_to_foot_contact": 140,
+    "hip_axis_to_thigh_axis": 37,
+    "front_to_rear_hip_spacing": 285,
+    "left_to_right_hip_spacing": 135
+  },
   "project": "SpotMicro Quadruped Robot",
   "controller": {
     "model": "Teensy 4.0",
@@ -10,6 +17,9 @@
   },
   "servo_driver": {
     "model": "PCA9685",
+    "bus": "Wire",
+    "sda_pin": 18,
+    "scl_pin": 19,
     "i2c_address": "0x40",
     "frequency_hz": 60,
     "oscillator_hz": 25000000,

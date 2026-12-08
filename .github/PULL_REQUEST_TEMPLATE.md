@@ -1,20 +1,16 @@
 ## Summary
 
-Describe the problem and the change.
+Describe the issue and what changes on the robot or in the repository.
 
 ## Validation
 
 - [ ] `python scripts/check_repository.py` passes.
-- [ ] Documentation and `config/robot.json` are updated if hardware changed.
-- [ ] Upstream reference files were not modified in place.
-- [ ] Hardware status is labeled accurately.
+- [ ] Affected sketches compile for Teensy 4.0.
+- [ ] The configuration and hardware guide reflect any wiring or calibration change.
 
 ## Hardware test
 
-Describe the exact hardware, setup, motion, serial output, and observed result. Write `Not run` and explain why if no physical test was performed.
-
-## Safety
-
-- [ ] The robot was mechanically supported during initial motion.
-- [ ] Battery disconnect remained accessible.
-- [ ] No unexpected heating, reset, mechanical-stop contact, or uncontrolled motion occurred.
+For a bench run, record the setup, commanded motion, measured motion, and
+outcome. Include any halt or stop reason. Use the
+[run template](../docs/testing.md#record-a-run) if needed.
+If the hardware trial is pending, say which test remains.
